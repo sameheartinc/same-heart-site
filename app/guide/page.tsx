@@ -121,7 +121,7 @@ export default function GuidePage() {
             }}
           >
             Everything else on this site -- your Star Day, your Spark ID,
-            the Commons, the Merch Ship -- exists to serve that, not the
+            the Commons -- exists to serve that, not the
             other way around. What you're using today is an early,
             honest first version of a much bigger intention. We're not
             pretending otherwise, and we're not slowing down either.

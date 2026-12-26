@@ -166,8 +166,8 @@ export default function AboutPage() {
           <h2 style={sectionStyle}>Get in touch</h2>
           <p>
             Questions, press inquiries, or just curious? Email us at{" "}
-            <a href="mailto:sameheartinc@gmail.com" style={{ color: "var(--gold)" }}>
-              sameheartinc@gmail.com
+            <a href="mailto:hello@sameheart.ca" style={{ color: "var(--gold)" }}>
+              hello@sameheart.ca
             </a>
             , or visit our{" "}
             <Link href="/contact" style={{ color: "var(--gold)" }}>

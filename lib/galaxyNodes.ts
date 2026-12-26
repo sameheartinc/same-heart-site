@@ -8,8 +8,8 @@
 // scale let each destination carry its own visual weight. 0deg is due
 // right, 90 is down, -90 is up, going clockwise. Bigger radius + smaller
 // scale + dim reads as "further away and less urgent" (Field Guide);
-// smaller radius + bigger scale reads as "come here first" (the Merch
-// Ship, the Commons).
+// smaller radius + bigger scale reads as "come here first" (the
+// Commons).
 
 export interface GalaxyNode {
   key: string;
@@ -36,12 +36,6 @@ export interface GalaxyNode {
   // distinct from the rest. Both rotate on hover -- see
   // .galaxy-node-icon in app/galaxy/page.tsx.
   icon?: "dodecahedron" | "icosahedron";
-  // True for a node whose icon can be clicked to "zoom in" in place and
-  // reveal a small ring of orbiting "moons" -- sub-links related to
-  // that destination (see app/galaxy/page.tsx's handleZoomableClick).
-  // Rob, Sep 26 2026: starting with just the Merch Ship, showing its
-  // real featured products; other nodes can opt in later the same way.
-  hasMoons?: boolean;
 }
 
 export const GALAXY_NODES: GalaxyNode[] = [
@@ -68,19 +62,6 @@ export const GALAXY_NODES: GalaxyNode[] = [
     angleDeg: -155,
     radiusPct: 39,
     scale: 1.3,
-  },
-  {
-    key: "shop",
-    href: "/shop",
-    monogram: "S",
-    icon: "icosahedron",
-    name: "The Merch Ship",
-    tagline: "Shop > Ship",
-    accent: "#7c9fd9",
-    angleDeg: -25,
-    radiusPct: 33,
-    scale: 1.34,
-    hasMoons: true,
   },
   {
     key: "wallet",

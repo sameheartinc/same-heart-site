@@ -8,7 +8,6 @@ import { ONBOARDING_WORLD } from "@/lib/worlds";
 import WorldField from "@/components/WorldField";
 import { GALAXY_NODES } from "@/lib/galaxyNodes";
 import { tapHeartWithServer } from "@/lib/heartTap";
-import type { ShopifyProduct } from "@/lib/shopify";
 
 // Position on a circle from an explicit angle (degrees) and radius (% of
 // the stage). 0deg = due right, 90 = down, -90 = up, going clockwise.
@@ -141,20 +140,6 @@ export default function GalaxyPage() {
   // 10-16, now centered there instead (17-23).
   const [tapThreshold] = useState(() => 17 + Math.floor(Math.random() * 7));
 
-  // Zoom-and-moons (Sep 26 2026, Rob: "yes. build the zoom in
-  // functioons"; rebuilt Sep 30 after "it did not zoom... couldn't
-  // even go to the Merch ship") -- a small badge button on a node
-  // flagged hasMoons (currently just Merch Ship) opens a centered
-  // panel (see .galaxy-zoom-panel below) showing its real featured
-  // products as small "moons." zoomedKey holds which node (by its own
-  // node.key) has its panel open, or null. Real Shopify data only,
-  // fetched lazily on first open and cached in state for the rest of
-  // the visit -- no placeholder/fake products.
-  const [zoomedKey, setZoomedKey] = useState<string | null>(null);
-  const [shopProducts, setShopProducts] = useState<ShopifyProduct[] | null>(null);
-  const [shopProductsLoading, setShopProductsLoading] = useState(false);
-  const [shopProductsError, setShopProductsError] = useState<string | null>(null);
-
   useEffect(() => {
     (async () => {
       const { data } = await supabase.auth.getUser();
@@ -194,17 +179,6 @@ export default function GalaxyPage() {
     setSlotOrder(shuffled);
   }, []);
 
-  // Escape closes whichever node is currently zoomed, same as clicking
-  // the dimming backdrop -- a keyboard-only way out of the moons view.
-  useEffect(() => {
-    if (!zoomedKey) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setZoomedKey(null);
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [zoomedKey]);
-
   // The whole console tilts toward wherever the cursor is, clamped (see
   // TILT_X_RANGE/TILT_Y_RANGE above) so a full corner-to-corner mouse
   // sweep leans the console noticeably without ever tipping it past
@@ -225,45 +199,9 @@ export default function GalaxyPage() {
     setTilt({ x: BASE_TILT_X, y: 0 });
   }
 
-  function closeZoom() {
-    setZoomedKey(null);
-  }
-
   // The node itself is a plain, always-working <Link> exactly like
   // every other node -- clicking it navigates to node.href, same as
   // before this feature existed. This is a SEPARATE small badge button
-  // on hasMoons nodes only (see its onClick in the render below, which
-  // preventDefaults + stopPropagates so it never also triggers the
-  // Link). Clicking it opens a centered panel showing that node's real
-  // featured products; clicking it again while already open just
-  // closes the panel. Lazily loads Merch Ship's products from the
-  // existing /api/shop/products route on first open, cached in
-  // shopProducts from then on for the rest of the visit.
-  async function handleZoomableClick(node: (typeof GALAXY_NODES)[number]) {
-    if (zoomedKey === node.key) {
-      setZoomedKey(null);
-      return;
-    }
-    setZoomedKey(node.key);
-    if (node.key === "shop" && shopProducts === null && !shopProductsLoading) {
-      setShopProductsLoading(true);
-      setShopProductsError(null);
-      try {
-        const res = await fetch("/api/shop/products");
-        const data = await res.json();
-        if (!data.configured) {
-          setShopProductsError("Shop isn't connected yet.");
-        } else {
-          setShopProducts(Array.isArray(data.products) ? data.products : []);
-        }
-      } catch {
-        setShopProductsError("Couldn't load products right now.");
-      } finally {
-        setShopProductsLoading(false);
-      }
-    }
-  }
-
   // Every tap: a few little hearts fly off, always, no server call --
   // pure delight, uncapped. Only once this VISIT's tap count crosses
   // its own (randomly picked, see tapThreshold above) threshold does
@@ -318,99 +256,6 @@ export default function GalaxyPage() {
       }}
     >
       <WorldField world={ONBOARDING_WORLD} />
-
-      {/* Dimming backdrop for the zoom-panel view -- click (or
-          Escape, see the effect above) closes whichever node is
-          zoomed. Sits above WorldField but below the panel itself
-          (see .galaxy-zoom-panel's z-index: 20 vs. this div's 5). */}
-      {zoomedKey && (
-        <div
-          onClick={closeZoom}
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(8,10,20,0.55)",
-            zIndex: 5,
-            cursor: SHIP_CURSOR,
-          }}
-        />
-      )}
-
-      {/* The zoom panel itself -- centered in the viewport, not tied to
-          the zoomed node's own (slot-shuffled, possibly near-edge)
-          on-screen position, so it's always fully visible regardless of
-          where that node happened to land this visit. zoomedNode is
-          looked up fresh from GALAXY_NODES (not the per-render `node`
-          from the map loop, which isn't in scope here). */}
-      {zoomedKey && (() => {
-        const zoomedNode = GALAXY_NODES.find((n) => n.key === zoomedKey);
-        if (!zoomedNode) return null;
-        return (
-          <div
-            className="galaxy-zoom-panel"
-            role="dialog"
-            aria-label={zoomedNode.name}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="galaxy-zoom-panel-close"
-              aria-label="Close"
-              onClick={closeZoom}
-            >
-              &#10005;
-            </button>
-            <div
-              style={{
-                fontFamily: "var(--font-display)",
-                fontWeight: 600,
-                fontSize: "1.1rem",
-                color: "var(--ink)",
-              }}
-            >
-              {zoomedNode.name}
-            </div>
-            <div
-              style={{
-                fontFamily: "var(--font-body)",
-                fontStyle: "italic",
-                fontSize: "0.85rem",
-                color: "var(--ink-dim)",
-                marginTop: "-8px",
-              }}
-            >
-              {zoomedNode.tagline}
-            </div>
-            <div className="galaxy-moons-row">
-              {shopProductsLoading && <span className="galaxy-moon-status">Loading featured products...</span>}
-              {shopProductsError && <span className="galaxy-moon-status">{shopProductsError}</span>}
-              {!shopProductsLoading && !shopProductsError && shopProducts && shopProducts.length === 0 && (
-                <span className="galaxy-moon-status">No featured products yet.</span>
-              )}
-              {shopProducts?.map((product) => (
-                <Link
-                  key={product.id}
-                  href={product.onlineStoreUrl || zoomedNode.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="galaxy-moon"
-                >
-                  {product.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={product.imageUrl} alt="" className="galaxy-moon-image" />
-                  ) : (
-                    <span className="galaxy-moon-fallback" aria-hidden="true">&#10022;</span>
-                  )}
-                  <span className="galaxy-moon-label">{product.title}</span>
-                </Link>
-              ))}
-            </div>
-            <Link href={zoomedNode.href} className="galaxy-zoom-panel-visit">
-              Visit the Shop &rarr;
-            </Link>
-          </div>
-        );
-      })()}
 
       <style>{`
         @keyframes galaxyCoreGlow {
@@ -1192,28 +1037,6 @@ export default function GalaxyPage() {
                   </span>
                 </div>
                 </div>
-                {node.hasMoons && (
-                  // A small explicit affordance, separate from the
-                  // node's own link -- clicking IT (not the node)
-                  // opens the centered zoom panel below with this
-                  // node's real featured products. preventDefault +
-                  // stopPropagation keep this from also firing the
-                  // surrounding <Link>'s navigation -- the node
-                  // itself still always just navigates normally,
-                  // exactly like every other node.
-                  <button
-                    type="button"
-                    className="galaxy-node-expand-badge"
-                    aria-label={`Show featured products for ${node.name}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      handleZoomableClick(node);
-                    }}
-                  >
-                    &#10022;
-                  </button>
-                )}
               </Link>
             );
           })}

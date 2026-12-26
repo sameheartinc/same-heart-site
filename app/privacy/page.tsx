@@ -7,7 +7,7 @@ export const metadata = {
 
 // Plain server component -- static, crawlable, no auth gate. Content is a
 // good-faith starting policy reflecting what the site actually does today
-// (Supabase accounts, Shopify checkout, RSS-sourced news, basic analytics).
+// (Supabase accounts, RSS-sourced news, basic analytics).
 // Not a substitute for a lawyer's review, especially once paid ads, more
 // personal data, or new jurisdictions come into play.
 export default function PrivacyPage() {
@@ -84,12 +84,6 @@ export default function PrivacyPage() {
             email on our waitlist form, we store that email so we can notify you.
           </p>
           <p>
-            <strong style={{ color: "var(--ink)" }}>Purchases.</strong> The Merch Ship displays
-            products pulled live from our Shopify store. When you buy something, checkout happens
-            on Shopify&rsquo;s own platform under Shopify&rsquo;s privacy practices &mdash; we do
-            not see or store your payment details.
-          </p>
-          <p>
             <strong style={{ color: "var(--ink)" }}>Usage data.</strong> We use basic,
             privacy-respecting analytics (such as Vercel Web Analytics) to understand which pages
             get visited and roughly how much traffic the Site gets. This does not include your
@@ -117,9 +111,9 @@ export default function PrivacyPage() {
 
           <h2 style={sectionStyle}>How We Use Information</h2>
           <p>
-            We use the information above to operate the Site, maintain your account, fulfill
-            orders (via Shopify), send waitlist or account-related updates, and understand how
-            people use the Site so we can improve it.
+            We use the information above to operate the Site, maintain your account, send
+            waitlist or account-related updates, and understand how people use the Site so we can
+            improve it.
           </p>
 
           <h2 style={sectionStyle}>Cookies</h2>
@@ -131,8 +125,7 @@ export default function PrivacyPage() {
           <h2 style={sectionStyle}>Third-Party Services</h2>
           <p>
             We rely on a small number of trusted providers to run the Site: Supabase (accounts and
-            data storage), Vercel (hosting and analytics), Shopify (products and checkout), and
-            Google (search, and Google Merchant Center for our product listings). Each of these
+            data storage), Vercel (hosting and analytics), and Google (search). Each of these
             providers has its own privacy policy governing the data they process on our behalf.
           </p>
 
@@ -166,8 +159,8 @@ export default function PrivacyPage() {
           <h2 style={sectionStyle}>Contact Us</h2>
           <p>
             Questions about this policy or your data? Email us at{" "}
-            <a href="mailto:sameheartinc@gmail.com" style={{ color: "var(--gold)" }}>
-              sameheartinc@gmail.com
+            <a href="mailto:hello@sameheart.ca" style={{ color: "var(--gold)" }}>
+              hello@sameheart.ca
             </a>
             . See also our{" "}
             <Link href="/terms" style={{ color: "var(--gold)" }}>

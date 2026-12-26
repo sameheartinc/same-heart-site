@@ -54,7 +54,7 @@ export default function ContactPage() {
         </p>
 
         <a
-          href="mailto:sameheartinc@gmail.com"
+          href="mailto:hello@sameheart.ca"
           style={{
             display: "inline-block",
             padding: "12px 26px",
@@ -67,7 +67,7 @@ export default function ContactPage() {
             textDecoration: "none",
           }}
         >
-          sameheartinc@gmail.com
+          hello@sameheart.ca
         </a>
 
         <p

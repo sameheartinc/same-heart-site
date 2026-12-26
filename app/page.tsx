@@ -234,10 +234,6 @@ export default function Home() {
           keep coming back.
         </p>
 
-        <Link href="/shop" className="merch-cta" style={{ marginTop: "18px" }}>
-          Visit the Merch Ship
-        </Link>
-
         {/* The Hearth's own Stripe Payment Link (see lib/galaxyNodes.ts,
             same href) -- Rob, Sep 22 2026: "that's what the hearth goes
             to." External and un-tracked on purpose, same as the Galaxy

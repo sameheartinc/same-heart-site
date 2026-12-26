@@ -151,14 +151,50 @@ function levelRarity(level: number): CardRarity {
   return "mythic"; // Level 1000 only, at the current 50-level step
 }
 
+// Real art from the World Atlas card set (the 500-card Midjourney bank,
+// see /home/claude/cards/same-heart-500-world-cards-v2.md from the Nov
+// 2026 session that built it), slotted into the level ladder's 20 fixed
+// steps as the art gets generated -- Rob, Nov 30 2026: "slot into the
+// level ladder... replace the generic placeholder level-N cards with
+// these real ones, in card-number order, matching the existing
+// rarity-by-level curve." A level with no entry here still falls back to
+// the plain "Level N" placeholder below -- that's the normal state for
+// most of the 20 slots until more art is generated. `atlasNum` is the
+// card's number in the 500-set, kept only as a comment/reference back to
+// that file; it plays no role in granting. To fill another slot: drop
+// the art at public/cards/level-<N>.png, add a row here, nothing else.
+const LEVEL_CARD_ART: Partial<Record<number, { atlasNum: string; name: string; blurb: string }>> = {
+  // Common (<=100)
+  50: { atlasNum: "008", name: "the dune-Walker of the Sahara", blurb: "Never loses its footing, even on shifting ground." },
+  100: { atlasNum: "012", name: "the loom-Mother of the Mountains", blurb: "Weaves protection into everything it touches." },
+  // Uncommon (<=250)
+  150: { atlasNum: "006", name: "the weaver of a Thousand Alleys", blurb: "Always knows the next turn, even in a maze." },
+  200: { atlasNum: "007", name: "the dancer of the Red Square", blurb: "Draws a crowd wherever it stands still." },
+  250: { atlasNum: "009", name: "the spirit of the Blue City", blurb: "Calms any room it enters." },
+  // Rare (<=500) -- 500 still open, a 5th Rare hasn't been generated yet
+  300: { atlasNum: "003", name: "the keeper of the Hundred Pillars", blurb: "Lights a path through any hall of broken stone." },
+  350: { atlasNum: "004", name: "the Guide of the Hidden Kings", blurb: "Reveals what history tried to bury." },
+  400: { atlasNum: "010", name: "the stone-Shoulders of the High Range", blurb: "Carries what no one else can lift." },
+  450: { atlasNum: "011", name: "the veiled Rider of the Open Sand", blurb: "Finds water where the map shows none." },
+  // Epic (<=750) -- 650/700/750 still open
+  550: { atlasNum: "005", name: "the last Light of Alexandria", blurb: "Guides the lost home across any dark water." },
+  600: { atlasNum: "013", name: "the translator of Lost Tongues", blurb: "No language is ever truly foreign to it." },
+  // Legendary (<=950) -- 850/900/950 still open
+  800: { atlasNum: "002", name: "the Unanswered Question", blurb: "Never lets a traveler pass without first naming their fear." },
+  // Mythic (1000) -- the Level 1000 capstone
+  1000: { atlasNum: "001", name: "the warden of the Eternal Sands", blurb: "Grants its holder patience that outlasts empires." },
+};
+
 const LEVEL_CARDS: CardDef[] = Array.from({ length: MAX_LEVEL / LEVEL_CARD_STEP }, (_, i) => {
   const level = (i + 1) * LEVEL_CARD_STEP;
+  const art = LEVEL_CARD_ART[level];
   return {
     id: `level-${level}`,
-    name: `Level ${level}`,
+    name: art ? art.name : `Level ${level}`,
     rarity: levelRarity(level),
-    image: null,
+    image: art ? `/cards/level-${level}.png` : null,
     source: { type: "level" as const, level },
+    blurb: art?.blurb,
   };
 });
 

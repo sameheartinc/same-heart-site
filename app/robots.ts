@@ -24,7 +24,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/about", "/shop", "/wallet", "/privacy", "/terms", "/contact", "/commons/exchange", "/commons/t", "/commons/c", "/commons/communities"],
+      allow: ["/", "/about", "/wallet", "/privacy", "/terms", "/contact", "/commons/exchange", "/commons/t", "/commons/c", "/commons/communities"],
       disallow: ["/api/", "/hub", "/commons", "/galaxy", "/guide", "/star-day", "/admin", "/impact", "/signal"],
     },
     sitemap: "https://sameheart.ca/sitemap.xml",

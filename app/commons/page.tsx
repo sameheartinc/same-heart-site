@@ -660,17 +660,6 @@ export default function CommonsPage() {
           >
             My Conversations &rarr;
           </Link>
-          <Link
-            href="/shop"
-            style={{
-              color: "#7c9fd9",
-              fontFamily: "var(--font-display)",
-              fontSize: "0.82rem",
-              textDecoration: "none",
-            }}
-          >
-            The Merch Ship &rarr;
-          </Link>
         </div>
 
         <p

@@ -81,14 +81,6 @@ export default function TermsPage() {
             accurate email address.
           </p>
 
-          <h2 style={sectionStyle}>Purchases</h2>
-          <p>
-            Products shown in the Merch Ship are sold through our Shopify store. Checkout,
-            payment processing, shipping, and returns are handled by Shopify and our fulfillment
-            partners under their own terms. Prices and product availability may change at any
-            time.
-          </p>
-
           <h2 style={sectionStyle}>Trademarks &amp; Intellectual Property</h2>
           <p>
             SAMEHEART&trade; and the Same Heart name, logo, and site content are the property of
@@ -139,8 +131,8 @@ export default function TermsPage() {
           <h2 style={sectionStyle}>Contact Us</h2>
           <p>
             Questions about these Terms? Email us at{" "}
-            <a href="mailto:sameheartinc@gmail.com" style={{ color: "var(--gold)" }}>
-              sameheartinc@gmail.com
+            <a href="mailto:hello@sameheart.ca" style={{ color: "var(--gold)" }}>
+              hello@sameheart.ca
             </a>
             . See also our{" "}
             <Link href="/privacy" style={{ color: "var(--gold)" }}>
