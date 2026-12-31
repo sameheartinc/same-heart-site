@@ -2829,3 +2829,99 @@ alter table profiles add column if not exists claim_card_choice text;
 revoke update (claim_card_choice) on profiles from authenticated;
 
 notify pgrst, 'reload schema';
+
+-- Same Heart Creature (Rob, Dec 2026): a paid AI chat companion, built
+-- the same way the Commons Guide already works (see guide_messages
+-- above and app/api/commons-guide/route.ts) but metered by MONTHLY
+-- usage caps tied to a paid tier instead of one flat daily cap, and
+-- billed through Stripe the same way sponsorships already are (see
+-- sponsorships/sponsor_tiers and app/api/sponsor/checkout/route.ts).
+--
+-- creature_plans is the source of truth for tier pricing/caps -- the
+-- client only ever picks a plan_key, never a price or cap; the server
+-- always re-reads the real numbers from here, same trust model as
+-- sponsor_tiers.price_cents. The "free" row has no Stripe price at all
+-- -- it's what a signed-in person with no active subscription gets by
+-- default (see creature_subscriptions below).
+create table if not exists creature_plans (
+  key text primary key,
+  name text not null,
+  price_cents int not null default 0,
+  monthly_message_cap int not null,
+  stripe_price_id text,
+  sort_order int not null default 0,
+  active boolean not null default true
+);
+
+alter table creature_plans enable row level security;
+
+-- Public, read-only -- the pricing page needs to show real numbers, but
+-- nobody writes to this table through the normal API, ever (edit rows
+-- directly in Supabase, same as sponsor_tiers).
+drop policy if exists "Anyone can read active creature plans" on creature_plans;
+create policy "Anyone can read active creature plans" on creature_plans for select using (active);
+
+insert into creature_plans (key, name, price_cents, monthly_message_cap, sort_order)
+values
+  ('free', 'Free', 0, 10, 0),
+  ('ember', 'Ember', 499, 150, 1),
+  ('kindred', 'Kindred', 1299, 600, 2),
+  ('devoted', 'Devoted', 2499, 3000, 3)
+on conflict (key) do nothing;
+
+-- Rob: once you've created the real recurring Prices in the Stripe
+-- Dashboard (Products -> add a recurring monthly price for each paid
+-- tier), paste each price's id in here -- the checkout route reads this
+-- column, never anything the client sends:
+--   update creature_plans set stripe_price_id = 'price_...' where key = 'ember';
+--   update creature_plans set stripe_price_id = 'price_...' where key = 'kindred';
+--   update creature_plans set stripe_price_id = 'price_...' where key = 'devoted';
+
+notify pgrst, 'reload schema';
+
+-- One row per person, same idea as sponsorships -- a row never trusted
+-- as real until app/api/creature/webhook/route.ts hears back from
+-- Stripe. No row at all (or status != 'active') means the free plan;
+-- the chat route treats those identically.
+create table if not exists creature_subscriptions (
+  profile_id uuid primary key references profiles(id) on delete cascade,
+  plan_key text not null references creature_plans(key),
+  status text not null default 'pending',
+  stripe_customer_id text,
+  stripe_subscription_id text,
+  current_period_end timestamptz,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+alter table creature_subscriptions enable row level security;
+
+-- A person can see their own plan/status (so the companion page can
+-- show it), but only the service-role client (the checkout/webhook
+-- routes) ever writes a row -- same lockdown as sponsorships, which has
+-- no client insert/update policy at all.
+drop policy if exists "Users read their own creature subscription" on creature_subscriptions;
+create policy "Users read their own creature subscription" on creature_subscriptions for select using (auth.uid() = profile_id);
+
+notify pgrst, 'reload schema';
+
+-- Usage log -- same shape and same posture as guide_messages above: no
+-- select policy, because nobody needs to read these back row by row
+-- through the normal API. The chat route counts this month's rows with
+-- the service-role client to enforce the active plan's
+-- monthly_message_cap, then the response tells the person how many
+-- they have left.
+create table if not exists creature_messages (
+  id uuid default gen_random_uuid() primary key,
+  profile_id uuid references profiles(id) on delete cascade,
+  created_at timestamptz default now()
+);
+
+alter table creature_messages enable row level security;
+
+drop policy if exists "Users log their own creature messages" on creature_messages;
+create policy "Users log their own creature messages" on creature_messages for insert with check (auth.uid() = profile_id);
+
+create index if not exists creature_messages_profile_idx on creature_messages (profile_id, created_at);
+
+notify pgrst, 'reload schema';

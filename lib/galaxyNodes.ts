@@ -201,4 +201,27 @@ export const GALAXY_NODES: GalaxyNode[] = [
     radiusPct: 41,
     scale: 1,
   },
+  {
+    // Same Heart Creature (Rob, Dec 2026): a paid AI companion -- see
+    // app/companion/page.tsx and components/CreatureCompanion.tsx. A
+    // real, working destination from day one, not a placeholder, so
+    // deliberately not dimmed like Field Guide/Arcade.
+    //
+    // Placed in the widest open gap on the ring: sorting every other
+    // node's angleDeg around the circle, the biggest unclaimed stretch
+    // runs from the Hub (-90deg) to Field Guide (8deg), 98deg wide --
+    // this sits at its midpoint. First-pass placement; nudge
+    // angleDeg/radiusPct from here the same way every other node's
+    // history in this file shows, once it's visible on a real device.
+    key: "companion",
+    href: "/companion",
+    monogram: "◈",
+    icon: "icosahedron",
+    name: "Your Creature",
+    tagline: "A companion, always with you",
+    accent: "#e38b6f",
+    angleDeg: -41,
+    radiusPct: 45,
+    scale: 1,
+  },
 ];

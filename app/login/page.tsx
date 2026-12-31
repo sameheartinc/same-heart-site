@@ -111,6 +111,7 @@ function LoginPageInner() {
   // same way any other sign-in does, instead of leaving the gate showing.
   useEffect(() => {
     if (searchParams.get("oauth") !== "1") return;
+    const isClaimLink = searchParams.get("claim") === "1";
     setStage("entering");
     let cancelled = false;
     (async () => {
@@ -119,7 +120,16 @@ function LoginPageInner() {
         if (cancelled) return;
         if (data.session) {
           setUserId(data.session.user.id);
-          await continueAfterEntry(data.session.user.id);
+          if (isClaimLink) {
+            // Same next step the email/password claim submit takes right
+            // after updateUser() succeeds, below -- a reward card, not
+            // the generic continueAfterEntry dispatch (which would just
+            // say "Welcome back", since this account's archetype/signal
+            // was already set the moment it first went anonymous).
+            setStage("choose-card");
+          } else {
+            await continueAfterEntry(data.session.user.id);
+          }
           return;
         }
         await new Promise((resolve) => setTimeout(resolve, 300));
@@ -150,38 +160,44 @@ function LoginPageInner() {
     setStage("quiz");
   }
 
-  async function handleGoogleSignIn() {
+  // Same button, two different Supabase calls depending on context.
+  // Fresh sign-up/sign-in (claimMode false): signInWithOAuth, same as
+  // any normal new-or-existing sign-in. Claiming (claimMode true): this
+  // person already has an anonymous session carrying real history --
+  // XP, cards, Path, Skins (see lib/session.ts's ensureSession()) --
+  // and linkIdentity attaches the Google/Apple/Facebook identity to
+  // THAT SAME user instead of starting a fresh one, the same "upgrade
+  // in place, nothing lost" guarantee the email/password claim path
+  // already gets from updateUser() below. linkIdentity needs "Enable
+  // manual linking" turned on under Authentication -> Settings in
+  // Supabase -- without it, Supabase refuses the call outright
+  // (surfaced via the same setError(error.message) path as everything
+  // else here).
+  //
+  // Rob, Dec 2026: "log in through google and other popular sign ins."
+  // Each provider also needs its own OAuth app/client ID+secret enabled
+  // under Authentication -> Providers before it works at all; until
+  // then, clicking it surfaces Supabase's own "Unsupported provider"
+  // error the same way.
+  async function oauthRedirect(provider: "google" | "apple" | "facebook") {
     setError(null);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/login?oauth=1` },
-    });
+    const redirectTo = `${window.location.origin}/login?oauth=1${claimMode ? "&claim=1" : ""}`;
+    const { error } = claimMode
+      ? await supabase.auth.linkIdentity({ provider, options: { redirectTo } })
+      : await supabase.auth.signInWithOAuth({ provider, options: { redirectTo } });
     if (error) setError(error.message);
   }
 
-  // Same pattern as Google -- Rob, Dec 2026: "log in through google and
-  // other popular sign ins." Each of these needs its own provider
-  // enabled (with its own OAuth app/client ID+secret) in the Supabase
-  // dashboard under Authentication -> Providers before it will actually
-  // work; until then, clicking it surfaces Supabase's own
-  // "Unsupported provider" error via the same setError(error.message)
-  // path every other sign-in error already uses here.
+  async function handleGoogleSignIn() {
+    await oauthRedirect("google");
+  }
+
   async function handleAppleSignIn() {
-    setError(null);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "apple",
-      options: { redirectTo: `${window.location.origin}/login?oauth=1` },
-    });
-    if (error) setError(error.message);
+    await oauthRedirect("apple");
   }
 
   async function handleFacebookSignIn() {
-    setError(null);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "facebook",
-      options: { redirectTo: `${window.location.origin}/login?oauth=1` },
-    });
-    if (error) setError(error.message);
+    await oauthRedirect("facebook");
   }
 
   async function openGate() {
@@ -552,7 +568,7 @@ function LoginPageInner() {
               </p>
             )}
 
-            {!claimMode && (
+            {(
               <>
                 <button
                   type="button"
